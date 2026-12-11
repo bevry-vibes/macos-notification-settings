@@ -36,7 +36,9 @@ The project has two parts.
 
 **Notification Settings Helper.app** is a native Swift app. It has `LSUIElement` set and no Dock icon. It polls a JSON command file. It has a dedicated Accessibility grant. It can dump the System Settings Accessibility tree, find elements, click, type, and press. The helper has no network listener.
 
-**`scripts/configure-notifications.py`** is a stdlib Python CLI. It reads the live group preference file, reports the current state, backs up both stores, and will apply the target state. The apply step waits for the missing bit mapping.
+**`scripts/configure-notifications.py`** is a stdlib Python CLI. It reads the preference stores, reports the current state, backs up both stores, applies the target state, verifies the result, and restores a backup.
+
+**`scripts/ui-apply.py`** is the authoritative pass. It opens every app in the Settings list and sets the controls. Use it after the fast plist apply, or when the list still shows an app as Off.
 
 The source is in `apps/NotificationSettingsHelper`. The preference reference is in `docs/preferences.md`.
 
@@ -47,6 +49,7 @@ The source is in `apps/NotificationSettingsHelper`. The preference reference is 
 - The live store is `~/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted.plist`.
 - The legacy store is `~/Library/Preferences/com.apple.ncprefs.plist`.
 - On macOS 27.2.1, the System Settings UI updated the live store. It did not update the legacy store. Treat the live store as the source of truth.
+- The legacy store is the boot source. `usernoted` reads it at startup. The live store is the daemon cache. The tool writes both stores.
 - The live store has an `apps` array. Each entry has `bundle-id`, `flags`, `auth`, `content_visibility`, `grouping`, and `path`. Some entries also have `push`, `src`, or `universal-app-id`.
 - `flags` is a 64-bit bitmask.
 - `content_visibility` controls previews. The assumed values are 0 = Default, 1 = Never, 2 = When Unlocked, and 3 = Always. The value 0 is verified for Home.
@@ -60,13 +63,15 @@ The source is in `apps/NotificationSettingsHelper`. The preference reference is 
 | 0 | hide from Notification Centre | set means hidden | verified by toggling Notification Centre on Home |
 | 1 | badge application icon | set means on | inferred from the older layout; not verified on macOS 27 |
 | 2 | play sound for notification | set means on | verified by toggling Play sound on Home |
-| 4 | show notifications on desktop | set means on | verified by toggling Desktop on Home |
+| 3 | Temporary alert style | set means Temporary; clear means Persistent | verified on Notes |
+| 4 | show notifications on desktop | set means on | verified on Home and Notes; some apps use a different bit |
 | 12 | hide from lock screen | set means hidden | verified by toggling Lock Screen on Home |
+| 25 | allow notifications | set means on | verified by toggling Allow notifications on Home |
 | 26 | critical alerts | set means on | verified by toggling Critical alerts on Home |
 | 29 | time-sensitive notifications | set means on | verified by toggling Time Sensitive on Home |
 | 34 | summarise notifications | set means off | verified by toggling Summarise notifications on Home |
-| unknown | allow notifications | unknown | not mapped |
-| unknown | alert style | unknown | Temporary and Persistent were not mapped |
+
+The bit layout can differ for some apps. Chrome used bit 6 for the Desktop state and forced Temporary style. The verifier compares only the known feature bits and ignores unknown bits.
 
 ### Home reference state
 
@@ -87,7 +92,7 @@ The Home settings page is the reference state. The screenshot and the Accessibil
 | Notification grouping | Automatic |
 | Summarise notifications | on |
 
-The live entry for Home had `flags = 0x37881140`, `auth = 375`, `content_visibility = 0`, and `grouping = 0` before the control sweep. The legacy entry had `flags = 0x35a81151`. The legacy value did not follow the UI.
+After the target apply, Home has `flags = 0x37881140` in the live store and `0x37a81140` in the legacy store. The unknown bit 21 differs. Notes has `flags = 0x12803140` in both stores. The verifier ignores unknown bits.
 
 ### helper protocol
 
@@ -135,6 +140,22 @@ A custom app can read its own notification settings. Authorization state and the
 
 The first sweep used stale paths and read the store too soon. Use one control at a time. Verify the UI value. Wait for the debounce. Restore the control before the next test.
 
+### the daemon holds the live state
+
+`usernoted` holds the effective state in memory. A direct write to the live store alone does not change the Settings UI. Write the legacy boot store and restart `usernoted`. The live store is a cache that the daemon rewrites.
+
+### the list status can be stale
+
+The Notifications list shows a summary for each app. The summary can stay stale after the state changes. Open the app page to read the truth. The UI pass opens every app.
+
+### the UI pass is authoritative
+
+The plist apply is fast, but the daemon can re-encode some apps. The UI pass uses the same interface as a person. It is the final check for the visible app list.
+
+### Chrome enforces Temporary alerts
+
+Chrome exposes only Temporary alerts. macOS disables the Alert Style control for Chrome. The tool cannot make Chrome persistent. The rest of the Chrome target state is correct.
+
 ### the user shares the machine
 
 The user is often using the machine. Announce automation with the three-beat cue and a voice. Stop when the user asks. Do not click while the user is working.
@@ -150,16 +171,16 @@ The user is often using the machine. Announce automation with the three-beat cue
 | Use a file-based command protocol | no network listener and simple debugging | a supported XPC interface becomes available |
 | Wait for the five-second debounce | the live store is written asynchronously | the delay changes |
 | Announce UI automation with sound and voice | the user shares the machine | the user opts out |
-| Do not implement apply until the full mapping is known | a partial write can change the wrong settings | the allow and alert-style bits are verified |
+| Write both stores and restart usernoted | a live-store write alone does not reach the daemon | a supported settings API becomes available |
+| Verify the known feature bits only | some apps encode other settings in unknown bits | the full per-app encoding is documented |
+| Report system-managed differences as warnings | system agents re-encode Desktop after a restart | the agents expose a user-facing setting |
+| Run the UI pass after the plist apply | the daemon and per-app encoding can override some flags | a supported settings API replaces the UI |
 
 ## 6. Open items
 
-- Map the allow-notifications bit.
-- Map the alert-style bits for Temporary and Persistent.
-- Verify the badge bit and the preview and grouping values.
 - Determine whether setting the allow bit grants notifications to an app that never requested authorization.
-- Implement `--apply`, `--verify`, and `--restore` in `scripts/configure-notifications.py`.
-- Add a capability check for time-sensitive and critical alerts.
-- Add a backup manifest and a restore test.
+- Verify the badge bit and the preview and grouping values on more apps.
+- Run the UI pass after each macOS update. Chrome and Shortcuts keep Temporary alerts because macOS disables their style control.
 - Add a release workflow for the signed helper app.
-- Generate the transcript companion for the scaffold plan.
+- Add a UI verification mode that reads the Settings page for a named app.
+- Generate the transcript companion for the finish plan.

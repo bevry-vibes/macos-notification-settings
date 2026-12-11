@@ -11,7 +11,7 @@ Set every macOS app to the same notification behaviour from one command:
 - summarise notifications;
 - enable time-sensitive and critical alerts when the app supports them.
 
-**Status:** experimental. The preference format is verified on macOS 27.2.1 (build 26B131). The helper app works. The batch configurator is incomplete.
+**Status:** experimental. The preference format is verified on macOS 27.2.1 (build 26B131). The helper app and the preference tool work.
 
 ## why this exists
 
@@ -28,7 +28,7 @@ This project uses two pieces:
 - `~/Library/Preferences/com.apple.ncprefs.plist` is a legacy cache. The System Settings UI did not update it in the tests.
 - The System Settings UI writes to the group store after a delay of about five seconds.
 - The helper app can read the Settings UI and click controls. A true `CGEvent` click works for SwiftUI controls. `AXPress` works for some AppKit controls.
-- Verified flag bits: 0 (hide from Notification Centre, inverted), 2 (sound), 4 (desktop), 12 (hide from lock screen, inverted), 26 (critical alerts), 29 (time-sensitive alerts), 34 (summarise off, inverted).
+- Verified flag bits: 0 (hide from Notification Centre, inverted), 2 (sound), 3 (Temporary alert style), 4 (desktop), 12 (hide from lock screen, inverted), 25 (allow notifications), 26 (critical alerts), 29 (time-sensitive alerts), 34 (summarise off, inverted).
 
 Read [DESIGN.md](DESIGN.md) for the full table, the evidence, and the open items. Read [docs/preferences.md](docs/preferences.md) for the preference reference.
 
@@ -64,14 +64,35 @@ The helper polls `/tmp/nc_helper_cmd.json` and writes `/tmp/nc_helper_result.jso
 
 See [apps/NotificationSettingsHelper/README.md](apps/NotificationSettingsHelper/README.md) for the protocol.
 
-## report the current preferences
+## use the preference tool
 
 ```sh
 python3 scripts/configure-notifications.py --report
 python3 scripts/configure-notifications.py --backup
+python3 scripts/configure-notifications.py --apply --yes
+python3 scripts/configure-notifications.py --verify
+python3 scripts/configure-notifications.py --verify --strict
+python3 scripts/configure-notifications.py --restore "<backup directory>"
 ```
 
-`--apply` is not implemented until the allow-notifications and alert-style bits are mapped.
+`--apply` creates a backup, writes both preference stores, quits System Settings, restarts `usernoted`, and waits for the daemon. Run `--verify` after the apply. `--strict` fails on every store difference. The default reports system-managed and capability-limited differences as warnings.
+
+`--apply` without `--yes` prints the planned changes and does not write.
+
+If the Settings list still shows apps as Off, run the authoritative UI pass:
+
+```sh
+python3 scripts/ui-apply.py
+```
+
+The UI pass opens every app row and sets the controls. It skips controls that macOS disables. It plays the three-beat cue before it starts and two beeps when it finishes. Plan for about ten minutes.
+
+## known limits
+
+- Some apps expose only Temporary alerts. macOS disables the Alert Style control for them. Google Chrome is one example. The tool cannot make those apps persistent.
+- A few system notification agents keep Desktop on in the live cache after a restart. The tool reports them. They are not user-facing app settings.
+- An app that never requested notification authorization may show Allow notifications on, but macOS may not deliver notifications until the app requests permission.
+- The `flags` encoding can differ for some apps. The verifier compares the known feature bits and ignores unknown bits.
 
 ## safety
 

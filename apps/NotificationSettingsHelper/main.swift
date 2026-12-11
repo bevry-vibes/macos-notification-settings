@@ -258,6 +258,27 @@ func process(_ c: [String: Any]) -> [String: Any] {
 			return ["ok": true]
 		}
 		return ["ok": false, "error": "System Settings not running"]
+	case "action":
+		guard let pid = systemSettingsPID() else { return ["ok": false, "error": "System Settings not running"] }
+		let app = AXUIElementCreateApplication(pid)
+		guard let path = c["path"] as? [Int], let el = elementAt(path, app) else { return ["ok": false, "error": "bad path"] }
+		guard let name = c["name"] as? String else { return ["ok": false, "error": "missing action name"] }
+		let err = AXUIElementPerformAction(el, name as CFString)
+		return ["ok": err == .success, "error": err == .success ? "" : "action error \(err.rawValue)"]
+	case "scroll":
+		guard let x = c["x"] as? NSNumber, let y = c["y"] as? NSNumber, let delta = c["delta"] as? NSNumber else {
+			return ["ok": false, "error": "missing x, y, or delta"]
+		}
+		let pt = CGPoint(x: x.doubleValue, y: y.doubleValue)
+		if let move = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: pt, mouseButton: .left) {
+			move.post(tap: .cghidEventTap)
+		}
+		usleep(100_000)
+		if let ev = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(delta.intValue), wheel2: 0, wheel3: 0) {
+			ev.post(tap: .cghidEventTap)
+			return ["ok": true, "delta": delta.intValue]
+		}
+		return ["ok": false, "error": "could not create scroll event"]
 	case "quit":
 		return ["ok": true, "quit": true]
 	default:

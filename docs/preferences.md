@@ -6,10 +6,10 @@ This document is the reference for the macOS notification preference format. It 
 
 | store | path | role |
 | --- | --- | --- |
-| live | `~/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted.plist` | the System Settings UI writes here on macOS 27.2.1 |
-| legacy | `~/Library/Preferences/com.apple.ncprefs.plist` | an older cache; the UI did not update it in the tests |
+| live | `~/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted.plist` | the daemon cache; the Settings UI writes here |
+| legacy | `~/Library/Preferences/com.apple.ncprefs.plist` | the boot source; `usernoted` reads it at startup |
 
-The live store is the source of truth on macOS 27.2.1. A direct write needs a restart of `usernoted` and a wait of about five seconds.
+On macOS 27.2.1, `usernoted` reads the legacy store at startup and rewrites the live store. Write both stores and restart `usernoted`. A direct write to the live store alone does not change the Settings UI.
 
 ## entry keys
 
@@ -32,13 +32,29 @@ The live store is the source of truth on macOS 27.2.1. A direct write needs a re
 | 0 | hide from Notification Centre | set means hidden | verified |
 | 1 | badge application icon | set means on | inferred |
 | 2 | play sound for notification | set means on | verified |
-| 4 | show notifications on desktop | set means on | verified |
+| 3 | Temporary alert style | set means Temporary; clear means Persistent | verified |
+| 4 | show notifications on desktop | set means on | verified for Home and Notes |
 | 12 | hide from lock screen | set means hidden | verified |
+| 25 | allow notifications | set means on | verified |
 | 26 | critical alerts | set means on | verified |
 | 29 | time-sensitive notifications | set means on | verified |
 | 34 | summarise notifications | set means off | verified |
-| unknown | allow notifications | unknown | unverified |
-| unknown | alert style | unknown | unverified |
+
+The bit layout can differ for some apps. The verifier compares only the known feature bits and ignores unknown bits.
+
+## write sequence
+
+1. Back up both stores.
+2. Quit System Settings.
+3. Write both stores.
+4. Restart `usernoted` and wait for the daemon.
+5. Run the UI pass for the visible app list.
+
+Run `scripts/ui-apply.py` for the authoritative UI pass. It opens every app row and skips controls that macOS disables.
+
+## capability limits
+
+Some apps expose only Temporary alerts. macOS disables the Alert Style control for them. Google Chrome is one example. The tool cannot make those apps persistent. The rest of the target state applies.
 
 ## previews
 
