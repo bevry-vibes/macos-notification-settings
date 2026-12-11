@@ -133,10 +133,10 @@ The [say-voice](https://github.com/bevry-vibes/say-voice) tool speaks the action
 ## development
 
 - Build with `scripts/build-helper.sh`. Install with `scripts/install-helper.sh`.
-- The build uses the Command Line Tools SDK when the Xcode SDK lacks Swift modules. It prefers the `Aural Code Signing` identity, then `NCSettingsHelper Code Signing`, then ad-hoc signing.
+- The build uses SwiftPM and the shared `macos-tcc` package. It prefers the `Aural Code Signing` identity, then `NCSettingsHelper Code Signing`, then ad-hoc signing.
 - Read [DESIGN.md](DESIGN.md) for the architecture, verified flag bits, and decision register. Read [docs/preferences.md](docs/preferences.md) for the preference reference.
 - Read [apps/NotificationSettingsHelper/README.md](apps/NotificationSettingsHelper/README.md) for the helper protocol.
-- CI runs Python compilation and shell syntax checks.
+- CI runs Python compilation, shell syntax checks, and a Swift build on macOS.
 
 <!-- LICENSE/ -->
 

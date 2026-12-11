@@ -2,6 +2,7 @@ import Foundation
 import AppKit
 import ApplicationServices
 import CoreGraphics
+import MacosTCC
 
 let CMD = "/tmp/nc_helper_cmd.json"
 let RES = "/tmp/nc_helper_result.json"
@@ -190,10 +191,9 @@ func process(_ c: [String: Any]) -> [String: Any] {
 	let cmd = c["cmd"] as? String ?? ""
 	switch cmd {
 	case "trust":
-		var trusted = AXIsProcessTrusted()
+		var trusted = MacosTCC.status(.accessibility) == .granted
 		if !trusted, (c["prompt"] as? Bool) == true {
-			let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-			trusted = AXIsProcessTrustedWithOptions(opts)
+			trusted = MacosTCC.request(.accessibility) == .granted
 		}
 		return ["ok": true, "trusted": trusted]
 	case "windows", "dump", "find":
@@ -286,7 +286,7 @@ func process(_ c: [String: Any]) -> [String: Any] {
 	}
 }
 
-let initial: [String: Any] = ["pid": ProcessInfo.processInfo.processIdentifier, "trusted": AXIsProcessTrusted(),
+let initial: [String: Any] = ["pid": ProcessInfo.processInfo.processIdentifier, "trusted": MacosTCC.status(.accessibility) == .granted,
 							  "app": "Notification Settings Helper", "started": Date().timeIntervalSince1970]
 writeJSON(STATUS, initial)
 var running = true
@@ -297,7 +297,7 @@ while running {
 		let result = process(obj)
 		if obj["cmd"] as? String == "quit" { running = false }
 		writeJSON(RES, result)
-		writeJSON(STATUS, ["pid": ProcessInfo.processInfo.processIdentifier, "trusted": AXIsProcessTrusted(),
+		writeJSON(STATUS, ["pid": ProcessInfo.processInfo.processIdentifier, "trusted": MacosTCC.status(.accessibility) == .granted,
 						   "last_cmd": obj["cmd"] as? String ?? "", "last_ok": result["ok"] as? Bool ?? false,
 						   "at": Date().timeIntervalSince1970, "app": "Notification Settings Helper"])
 	}

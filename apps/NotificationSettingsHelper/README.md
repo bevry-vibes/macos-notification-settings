@@ -9,11 +9,11 @@ scripts/build-helper.sh
 scripts/install-helper.sh
 ```
 
-The build writes `build/Notification Settings Helper.app`. The install copies the app to `~/Applications`, registers it with LaunchServices, and opens it.
+The build uses SwiftPM and writes `build/Notification Settings Helper.app`. The install copies the app to `~/Applications`, registers it with LaunchServices, and opens it.
 
 ## permission
 
-The app asks for Accessibility with `AXIsProcessTrustedWithOptions`. Enable `Notification Settings Helper` in Privacy & Security → Accessibility. Relaunch the app after the grant. The app is signed with a stable identity so a rebuild does not invalidate the grant.
+The app asks for Accessibility through the shared `macos-tcc` package. Enable `Notification Settings Helper` in Privacy & Security → Accessibility. Relaunch the app after the grant. The app is signed with a stable identity so a rebuild does not invalidate the grant.
 
 The prompt and the Accessibility row name the app, not the terminal.
 

@@ -114,7 +114,7 @@ The helper uses two files:
 
 The helper writes the result atomically. The commands are `trust`, `windows`, `dump`, `find`, `press`, `click`, `key`, `type`, `focus`, `setvalue`, `activate`, and `quit`.
 
-`trust` reports `AXIsProcessTrusted()`. If the command has `prompt: true`, it calls `AXIsProcessTrustedWithOptions` with the prompt option. The prompt names `Notification Settings Helper`.
+`trust` reports `MacosTCC.status(.accessibility)`. If the command has `prompt: true`, it calls `MacosTCC.request(.accessibility)`. The shared `macos-tcc` package owns both calls, and the prompt names `Notification Settings Helper`.
 
 `find` searches by text and role. `press` performs `AXPress`. `click` posts a true `CGEvent` mouse click at native screen coordinates. `type` posts Unicode key events.
 
@@ -178,6 +178,7 @@ The user is often using the machine. Announce automation with the three-beat cue
 | Use a native Swift helper | a Python child did not receive the app's TCC identity | a stable signed Python app is proven to work |
 | Use the usernoted group plist as the live store | the System Settings UI updates it on macOS 27 | a new macOS version changes the store |
 | Use a stable signing identity | ad-hoc signing breaks the grant on every build | the project ships a notarised release |
+| Use `macos-tcc` for Accessibility checks | the TCC calls are shared across the macOS projects | a public API replaces the need |
 | Use a file-based command protocol | no network listener and simple debugging | a supported XPC interface becomes available |
 | Wait for the five-second debounce | the live store is written asynchronously | the delay changes |
 | Announce UI automation with sound and voice | the user shares the machine | the user opts out |

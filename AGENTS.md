@@ -26,6 +26,8 @@ this process is documented in the upstream repo's [local tweaks pattern](https:/
 ## project rules
 
 - Request Accessibility only for `Notification Settings Helper.app`. Never request Accessibility for a terminal, Ghostty, or OpenCode.
+- Use `macos-tcc` for Accessibility status and requests. Do not call `AXIsProcessTrusted` directly.
+- Pin Swift to the latest stable version through `Package.swift` and CI.
 - Before UI automation, play one beep, wait one second, play a second beep, wait one second, play a third beep, then announce the action with `say-voice`. Finish with a beep and the success beep. Do not operate the machine while the user is using it.
 - Treat `group.com.apple.usernoted.plist` as the live store on macOS 27. Treat `com.apple.ncprefs.plist` as a legacy cache. Check the active store before a write.
 - Back up both preference files before a write. Restart `usernoted` after a write. Wait for the five-second debounce before verification.
