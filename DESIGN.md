@@ -38,7 +38,7 @@ The project has two parts.
 
 **`scripts/configure-notifications.py`** is a stdlib Python CLI. It reads the preference stores, reports the current state, backs up both stores, applies the target state, verifies the result, and restores a backup.
 
-**`scripts/ui-apply.py`** is the authoritative pass. It opens every app in the Settings list and sets the controls. Use it after the fast plist apply, or when the list still shows an app as Off.
+**`scripts/ui-apply.py`** is the authoritative pass. It opens every app in the Settings list and sets the controls. Use it after the fast plist apply, or to verify the visible list. The "Off" subtitle is expected for a Notification-Centre-only app.
 
 The source is in `apps/NotificationSettingsHelper`. The preference reference is in `docs/preferences.md`.
 
@@ -144,9 +144,9 @@ The first sweep used stale paths and read the store too soon. Use one control at
 
 `usernoted` holds the effective state in memory. A direct write to the live store alone does not change the Settings UI. Write the legacy boot store and restart `usernoted`. The live store is a cache that the daemon rewrites.
 
-### the list status can be stale
+### the Off subtitle is not Allow
 
-The Notifications list shows a summary for each app. The summary can stay stale after the state changes. Open the app page to read the truth. The UI pass opens every app.
+The Notifications list subtitle lists Desktop, Lock Screen, Time Sensitive, and Critical. It does not list Notification Centre. An app with Allow on, Notification Centre on, Desktop off, and Lock Screen off shows "Off". Toggling Desktop on changes the subtitle to "Desktop". Toggling it off restores "Off". The app page and the stored flags are authoritative. The UI pass opens every app.
 
 ### the UI pass is authoritative
 
