@@ -18,11 +18,13 @@ Finish the helper app. Map the remaining preference bits. Implement apply, verif
 - The app includes `scripts/ui_client.py`, the file protocol client for the helper.
 - The verifier treats system-managed and capability-limited differences as warnings. `--strict` fails on every difference.
 - Chrome and Shortcuts keep Temporary alerts because macOS disables their Alert Style control.
-- The UI pass completed all 81 rows with 0 changes and 0 failures.
+- Run modes: `complete` verified 86 rows. `new` found no new apps after the baseline. `divergent` found no fixable visible apps. The full store scan found 19 system-managed or capability-limited entries.
+- The baseline has 182 bundles and 86 row names. The fast UI pass toggled Notes Desktop off in the verification test.
+- The UI pass completed all 86 rows with 0 changes and 0 failures.
 
 ## final pass
 
-The UI pass completed all 81 rows with 0 changes and 0 failures. Every app page already had the target state.
+The UI pass completed all 86 rows with 0 changes and 0 failures. Every app page already had the target state.
 
 The list subtitle "Off" means Desktop and Lock Screen are off. It does not mean Allow notifications is off. Toggling Desktop on changed the Notes row to "Notes, Desktop". Toggling it off restored "Notes, Off". Notification Centre remains on and is not part of the subtitle.
 

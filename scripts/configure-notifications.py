@@ -20,6 +20,12 @@ BACKUP_ROOT = os.path.expanduser(
 	"~/Library/Application Support/Notification Settings Helper/backups"
 )
 
+STATE_PATH = os.path.expanduser(
+	"~/Library/Application Support/Notification Settings Helper/state.json"
+)
+
+CAPABILITY_LIMITED = {"com.apple.shortcuts", "com.google.Chrome", "com.apple.iChat"}
+
 BITS = {
 	"hide_from_notification_centre": 0,
 	"badge": 1,
@@ -71,6 +77,121 @@ def select_apps(apps, filters, include_hidden):
 		if filters and bundle not in filters:
 			continue
 		yield app
+
+
+def app_name(app):
+	path = app.get("path") or ""
+	base = os.path.basename(path.rstrip("/"))
+	if base.endswith(".app"):
+		base = base[:-4]
+	elif not base or base.endswith(".bundle"):
+		base = (app.get("bundle-id") or "").split(".")[-1]
+	return base
+
+
+def load_state():
+	if os.path.exists(STATE_PATH):
+		try:
+			with open(STATE_PATH, "r", encoding="utf-8") as handle:
+				return json.load(handle)
+		except Exception:
+			pass
+	return {"version": 1, "bundles": [], "row_names": [], "complete_at": None}
+
+
+def save_state(state):
+	os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
+	with open(STATE_PATH, "w", encoding="utf-8") as handle:
+		json.dump(state, handle, indent=2)
+		handle.write("\n")
+
+
+def current_apps(include_hidden):
+	result = {}
+	for label, path in STORES:
+		if not os.path.exists(path):
+			continue
+		for app in load(path).get("apps", []):
+			bundle = app.get("bundle-id")
+			if not bundle:
+				continue
+			if not include_hidden and bundle.startswith("_SYSTEM_CENTER_"):
+				continue
+			entry = result.setdefault(
+				bundle,
+				{"bundle": bundle, "name": app_name(app), "path": app.get("path"), "stores": []},
+			)
+			if label not in entry["stores"]:
+				entry["stores"].append(label)
+	return sorted(result.values(), key=lambda item: item["bundle"])
+
+
+def divergent_apps(filters, include_hidden, visible_only=True):
+	known_names = set(load_state().get("row_names", []))
+	result = []
+	for label, path in STORES:
+		if not os.path.exists(path):
+			continue
+		for app in select_apps(load(path).get("apps", []), filters, include_hidden):
+			bundle = app.get("bundle-id")
+			if visible_only:
+				if bundle in CAPABILITY_LIMITED:
+					continue
+				if known_names and app_name(app) not in known_names:
+					continue
+			old = app.get("flags", 0)
+			new = target_flags(app)
+			if (
+				(old & FEATURE_MASK) != (new & FEATURE_MASK)
+				or app.get("content_visibility") != 0
+				or app.get("grouping") != 0
+			):
+				result.append(
+					{
+						"store": label,
+						"bundle": app.get("bundle-id"),
+						"name": app_name(app),
+						"path": app.get("path"),
+						"flags": old,
+						"target": new,
+						"content_visibility": app.get("content_visibility"),
+						"grouping": app.get("grouping"),
+					}
+				)
+	return result
+
+
+def new_apps(include_hidden, filters=None):
+	known = set(load_state().get("bundles", []))
+	rows = [app for app in current_apps(include_hidden) if app["bundle"] not in known]
+	if filters:
+		wanted = set(filters)
+		rows = [app for app in rows if app["bundle"] in wanted]
+	return rows
+
+
+def record_baseline(include_hidden):
+	state = load_state()
+	apps = current_apps(include_hidden)
+	state["version"] = 1
+	state["bundles"] = sorted({app["bundle"] for app in apps})
+	state["names"] = sorted({app["name"] for app in apps if app.get("name")})
+	state["complete_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+	save_state(state)
+	print(f"baseline: {len(state['bundles'])} apps")
+	return 0
+
+
+def print_list(rows, as_json):
+	if as_json:
+		print(json.dumps({"apps": rows}, indent=2))
+		return
+	for row in rows:
+		if "store" in row:
+			print(f"{row['store']}\t{row['bundle']}\t{row['name']}\t{hex(row['flags'])}\t->\t{hex(row['target'])}")
+		else:
+			print(f"{row['bundle']}\t{row['name']}\t{','.join(row['stores'])}")
+
 
 
 def target_flags(app):
@@ -331,7 +452,19 @@ def main():
 	parser.add_argument("--include-hidden", action="store_true", help="include _SYSTEM_CENTER_ entries")
 	parser.add_argument("--yes", action="store_true", help="confirm a write")
 	parser.add_argument("--strict", action="store_true", help="fail verification on any mismatch")
+	parser.add_argument("--new", action="store_true", help="list apps not in the baseline")
+	parser.add_argument("--divergent", action="store_true", help="list apps that differ from the target")
+	parser.add_argument("--record-baseline", action="store_true", help="save the current app list as the baseline")
+	parser.add_argument("--all-stores", action="store_true", help="include system agents and capability-limited apps")
 	args = parser.parse_args()
+	if args.record_baseline:
+		return record_baseline(args.include_hidden)
+	if args.new:
+		print_list(new_apps(args.include_hidden, args.app), args.json)
+		return 0
+	if args.divergent:
+		print_list(divergent_apps(args.app, args.include_hidden, visible_only=not args.all_stores), args.json)
+		return 0
 	if args.restore:
 		return restore_changes(args.restore)
 	if args.verify:

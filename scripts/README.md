@@ -5,6 +5,7 @@
 | `build-helper.sh` | build and sign `Notification Settings Helper.app` into `build/` |
 | `install-helper.sh` | build, install to `~/Applications`, register, and open the helper |
 | `configure-notifications.py` | report, apply, verify, and restore the notification state |
+| `run.py` | run complete, new, or divergent modes |
 | `ui_client.py` | send commands to the running Notification Settings Helper |
 | `ui-apply.py` | open every app in the Settings list and set the target controls |
 

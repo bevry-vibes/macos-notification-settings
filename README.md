@@ -51,6 +51,30 @@ The tool sets this target for every app in the Notifications list:
 
 `--apply` needs no Accessibility grant. The helper and the UI pass need Accessibility.
 
+## run modes
+
+Use the wrapper for repeat runs:
+
+```sh
+python3 scripts/run.py --mode complete
+python3 scripts/run.py --mode new
+python3 scripts/run.py --mode divergent
+```
+
+| mode | what it does |
+| --- | --- |
+| `complete` | apply to every app, run the UI pass, and record the baseline |
+| `new` | find apps that are not in the baseline, apply only those, and run the UI pass for the new rows |
+| `divergent` | scan both preference stores for visible apps that differ from the target, apply only those, and run the UI pass for the matching rows |
+
+The divergent scan is quick. It reads the preference stores, not the `usernoted` SQLite database. That database does not contain these settings.
+
+The divergent scan focuses on visible, fixable apps. Add `--all-stores` to `configure-notifications.py --divergent` to include system agents and capability-limited apps.
+
+Add `--dry-run` to print the commands. Add `--quiet` to skip the start and finish cues for an unattended run.
+
+The baseline is stored at `~/Library/Application Support/Notification Settings Helper/state.json`.
+
 ## reading the Settings list
 
 The subtitle in the Notifications list is not the Allow notifications toggle. It lists Desktop, Lock Screen, Time Sensitive, and Critical. It does not list Notification Centre.

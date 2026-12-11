@@ -94,6 +94,16 @@ The Home settings page is the reference state. The screenshot and the Accessibil
 
 After the target apply, Home has `flags = 0x37881140` in the live store and `0x37a81140` in the legacy store. The unknown bit 21 differs. Notes has `flags = 0x12803140` in both stores. The verifier ignores unknown bits.
 
+### run modes
+
+`scripts/run.py` has three modes:
+
+- `complete` applies the target to every app, runs the UI pass, and records the baseline.
+- `new` scans the stores for bundles that are not in the baseline, applies only those bundles, and runs the UI pass for the new rows.
+- `divergent` scans both stores for visible apps whose known feature bits differ from the target, applies only those bundles, and runs the UI pass for the matching names. It excludes capability-limited bundles (Shortcuts, Chrome, iChat). Add `--all-stores` to the scan to include system agents and capability-limited apps.
+
+The baseline lives in `state.json` as `bundles` and `row_names`. A complete run on the test Mac recorded 182 bundles and 86 row names. The fast UI pass toggled Notes Desktop off in a verification test. The divergent scan reads the preference stores. The `usernoted` SQLite database stores badges and delivered records, not notification settings. The UI pass uses short waits with verification and retries. It starts `caffeinate` and stops if the screen locks.
+
 ### helper protocol
 
 The helper uses two files:

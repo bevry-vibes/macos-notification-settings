@@ -1,6 +1,13 @@
 import argparse, atexit, json, os, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_client import send, nodes, press
+STATE_PATH = os.path.expanduser("~/Library/Application Support/Notification Settings Helper/state.json")
+OPEN_WAIT = 0.7
+PAGE_RETRY_WAIT = 0.5
+TOGGLE_WAIT = 0.25
+CLICK_WAIT = 0.4
+BACK_WAIT = 0.5
+ROW_WAIT = 0.05
 
 LABELS = {
 	'allow': 'Allow notifications',
@@ -12,6 +19,23 @@ LABELS = {
 	'previews': 'Show previews',
 	'grouping': 'Notification grouping',
 }
+
+
+def load_state():
+	if os.path.exists(STATE_PATH):
+		try:
+			with open(STATE_PATH, "r", encoding="utf-8") as handle:
+				return json.load(handle)
+		except Exception:
+			pass
+	return {"version": 1, "bundles": [], "row_names": [], "complete_at": None}
+
+
+def save_state(state):
+	os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
+	with open(STATE_PATH, "w", encoding="utf-8") as handle:
+		json.dump(state, handle, indent=2)
+		handle.write(chr(10))
 
 
 def value(node):
@@ -75,11 +99,11 @@ def set_check(label=None, desc=None, desired=1, dry=False):
 	if dry:
 		return 'would-change'
 	press(node)
-	time.sleep(0.7)
+	time.sleep(TOGGLE_WAIT)
 	node2 = find_desc(desc, 'AXCheckBox') if desc else near_checkbox(label)
 	if node2 and value(node2) != desired:
 		click_node(node2)
-		time.sleep(0.7)
+		time.sleep(CLICK_WAIT)
 	return True
 
 
@@ -95,7 +119,7 @@ def set_style(dry=False):
 	if dry:
 		return 'would-change'
 	click_node(pers)
-	time.sleep(0.8)
+	time.sleep(0.35)
 	return True
 
 
@@ -129,7 +153,7 @@ def go_back():
 	b = [n for n in nodes() if n.get('role') == 'AXButton' and n.get('desc') == 'Go Back']
 	if b:
 		press(b[0])
-		time.sleep(1.0)
+		time.sleep(BACK_WAIT)
 
 
 def process(dry=False):
@@ -185,6 +209,10 @@ def main():
 	parser.add_argument('--skip', default='')
 	parser.add_argument('--from', dest='from_name', default=None)
 	parser.add_argument('--dry-run', action='store_true')
+	parser.add_argument('--mode', choices=['complete', 'new', 'divergent'], default='complete')
+	parser.add_argument('--names', default='')
+	parser.add_argument('--names-file', default=None)
+	parser.add_argument('--quiet', action='store_true')
 	args = parser.parse_args()
 	if screen_locked():
 		print('the screen is locked; unlock the Mac and run this again', file=sys.stderr)
@@ -193,7 +221,7 @@ def main():
 	if not args.dry_run and shutil.which('caffeinate'):
 		caffeinate = subprocess.Popen(['caffeinate', '-dimsu'])
 		atexit.register(caffeinate.terminate)
-	if not args.dry_run:
+	if not args.dry_run and not args.quiet:
 		for _ in range(3):
 			subprocess.run(['afplay', '/System/Library/Sounds/Glass.aiff'], check=False)
 			time.sleep(1)
@@ -203,8 +231,9 @@ def main():
 	side = find_desc('Notifications', 'AXButton')
 	if side:
 		press(side)
-		time.sleep(1.5)
+		time.sleep(1.0)
 	processed = {}
+	done_names = set()
 	changes_count = 0
 	failures = []
 	initial = []
@@ -223,6 +252,24 @@ def main():
 			print(f'from row not found: {args.from_name}', file=sys.stderr)
 			return 1
 		allowed = set(name for _, name in initial[index:])
+	current_names = [name for _, name in initial]
+	state = load_state()
+	baseline = set(state.get('row_names', []))
+	mode_names = set(current_names)
+	if args.mode == 'new':
+		mode_names -= baseline
+	elif args.mode == 'divergent':
+		names = set()
+		if args.names:
+			names |= {x.strip() for x in args.names.split(',') if x.strip()}
+		if args.names_file:
+			with open(args.names_file, 'r', encoding='utf-8') as handle:
+				names |= {line.strip() for line in handle if line.strip()}
+		mode_names &= names
+	allowed = mode_names if allowed is None else allowed & mode_names
+	if not allowed:
+		print('nothing to do')
+		return 0
 	total = len([1 for _, name in initial if allowed is None or name in allowed])
 	i = 0
 	while True:
@@ -256,9 +303,15 @@ def main():
 		desc = r.get('desc')
 		print(f'{i}/{total} {desc}', flush=True)
 		press(r)
-		time.sleep(1.3)
+		time.sleep(OPEN_WAIT)
 		if not page_name():
-			time.sleep(0.8)
+			time.sleep(PAGE_RETRY_WAIT)
+		if not page_name():
+			y = (r.get('pos') or {}).get('y', 0)
+			cur2 = find_row(name, y)
+			if cur2:
+				press(cur2)
+				time.sleep(OPEN_WAIT)
 		if not page_name():
 			print(f'{i}/{total} no-page {desc}', flush=True)
 			failures.append(desc)
@@ -269,13 +322,23 @@ def main():
 		if changes:
 			changes_count += 1
 		print(f'{i}/{total} {desc} -> {changes}', flush=True)
+		done_names.add(name)
 		processed[name] = max(processed.get(name, 0), idx + 1)
 		go_back()
-		time.sleep(0.3)
+		time.sleep(ROW_WAIT)
+	if not args.dry_run:
+		if args.mode == 'complete' and not args.only and not args.from_name and not args.skip:
+			state['version'] = 1
+			state['row_names'] = sorted(set(current_names))
+			save_state(state)
+		elif args.mode == 'new' and done_names:
+			state['version'] = 1
+			state['row_names'] = sorted(baseline | done_names)
+			save_state(state)
 	print(f'done changes={changes_count} failures={len(failures)}', flush=True)
 	if failures:
 		print('failures: ' + '; '.join(failures), flush=True)
-	if not args.dry_run:
+	if not args.dry_run and not args.quiet:
 		subprocess.run(['afplay', '/System/Library/Sounds/Glass.aiff'], check=False)
 		subprocess.run(['afplay', '/System/Library/Sounds/Ping.aiff'], check=False)
 		if shutil.which('say-voice'):

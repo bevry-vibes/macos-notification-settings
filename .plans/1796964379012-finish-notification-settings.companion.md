@@ -1575,3 +1575,309 @@ I’ll test whether the list label follows a real change in Notes. If it does, �
 The list is live: toggling Desktop on changed the row to “Notes, Desktop”; toggling it off returned to “Notes, Off”. So “Off” means no Desktop or Lock Screen presence, not that Allow notifications is off. Notification Centre and Allow are on.
 
 I’ll record this in the plan and commit the final filter fix.
+
+---
+
+# response: macOS notification settings label explanation
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263b28c22001JAConugiCvs5DD", "time": "2026-12-11T06:02:55.411Z" }
+```
+
+The “Off” label is now explained.
+
+I tested the Notes row:
+- Desktop off produced “Notes, Off”.
+- Desktop on produced “Notes, Desktop”.
+- Desktop off again produced “Notes, Off”.
+
+So “Off” means the app is not shown on Desktop or Lock Screen. It is not the Allow notifications state. Notification Centre and Allow are on. The live store confirms this for the sampled apps: `allow = true`, Notification Centre on, Desktop off, Lock Screen off.
+
+This is the requested state: notifications only in Notification Centre. macOS does not list Notification Centre in that subtitle.
+
+The full UI pass completed all 81 rows with 0 changes and 0 failures. Every app page already had the target state.
+
+The app is finished and pushed:
+
+**https://github.com/bevry-vibes/macos-notification-settings**
+
+CI passes. The final fix keeps resumed passes inside the selected subset and keeps the Mac awake during the pass.
+
+Chrome and Shortcuts keep Temporary alerts because macOS disables their Alert Style control. The rest of their state is correct.
+
+---
+
+# prompt: Update README.md and DESIGN.md
+
+``` json
+{ "harness": "opencode", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263cd91a6001A5m1M40SxAek4Y", "time": "2026-12-11T06:32:26.384Z" }
+```
+
+okay, update the readme.md for the latest, and to be more user-facing - include this note about "off" somewhere, is fine in DESIGN.md
+
+---
+
+# response: README and label updates for users
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263cd927a001VQciQzRcFfZCft", "time": "2026-12-11T06:32:26.526Z" }
+```
+
+I’ll rewrite the README for users and add the “Off” label explanation to both README.md and DESIGN.md.
+
+---
+
+# response: README and design updates
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263ce6fa60018s2U8dDNlIP3kL", "time": "2026-12-11T06:33:23.124Z" }
+```
+
+The README is now user-facing, and the “Off” explanation is in both README.md and DESIGN.md. I’ll commit and push the docs update.
+
+---
+
+# response: macOS Notification Settings README update
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263cedf54001nof394ijvjuu1i", "time": "2026-12-11T06:33:51.715Z" }
+```
+
+Updated and pushed: **https://github.com/bevry-vibes/macos-notification-settings**
+
+The README is now user-facing:
+
+- Leads with the target state and what the tool changes.
+- Adds a quick start.
+- Documents the commands and UI pass options.
+- Explains permissions, safety cues, backups, and known limits.
+- Adds a **reading the Settings list** section.
+
+The “Off” note is in both places:
+
+- `README.md`: “Off” means Desktop and Lock Screen are off. It is the expected label for an app that is only in Notification Centre.
+- `DESIGN.md`: “the Off subtitle is not Allow”. The subtitle lists Desktop, Lock Screen, Time Sensitive, and Critical. It does not list Notification Centre. The app page and stored settings are authoritative.
+
+The full app list was verified with no remaining changes. CI passes on the docs commit.
+
+---
+
+# prompt: License header duplication
+
+``` json
+{ "harness": "opencode", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263dcee9e001Bs2O9OkIbODl4Q", "time": "2026-12-11T06:49:13.191Z" }
+```
+
+license header is duplicated now
+
+---
+
+# response: README update with standard license heading
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263ddbb56001D0WwUVee3PWgde", "time": "2026-12-11T06:50:05.544Z" }
+```
+
+Fixed and pushed.
+
+The README now has one license heading: the standard `<!-- LICENSE/ -->` section with `## License`. The extra lowercase `## license` heading is removed.
+
+Commit: `ca3bfe3`
+CI: passing
+
+https://github.com/bevry-vibes/macos-notification-settings
+
+---
+
+# prompt: New app updates and tool additions
+
+``` json
+{ "harness": "opencode", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263dddf34001WZttar4sajwWVZ", "time": "2026-12-11T06:50:14.746Z" }
+```
+
+the the tool again, as new apps have been added
+
+---
+
+# response: UI pass for new apps
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263dddf88001xfhhbeXWi81l3f", "time": "2026-12-11T06:50:14.808Z" }
+```
+
+I’ll rerun the authoritative UI pass so new apps are included. First I’ll confirm the screen, helper, and Settings are ready.
+
+---
+
+# response: Store updates and verification passes
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263de87a4001NB0JOdx242Demd", "time": "2026-12-11T06:50:57.967Z" }
+```
+
+The store apply updated 23 entries, including new apps, and verification passes. I’ll run the full UI pass now so every app page is checked.
+
+---
+
+# response: Store update of 23 entries
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263e08390001VnA5FVabiIRm8Z", "time": "2026-12-11T06:53:07.911Z" }
+```
+
+The full UI pass is running now. The store apply already updated 23 entries, including new apps, and verification passes. I’ll report the UI result when the pass finishes.
+
+---
+
+# prompt: Automation workflow options and database scanning
+
+``` json
+{ "harness": "opencode", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263e7f5cb001hjYxzSdbsMhEy1", "time": "2026-12-11T07:01:15.960Z" }
+```
+
+figure out a way so that runs can be:
+(1) complete, do everything
+(2) partial, do only new
+(3) partial, do only divergent (so perhaps scan the database as that is quick)
+
+also I don't need to monitor things anymore, so you can speed up the automation interfactions now to max reliable
+
+---
+
+# response: Adding run modes and UI speed
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263e7f74c001gDb9DoL80h5hs7", "time": "2026-12-11T07:01:16.324Z" }
+```
+
+I’ll add the three run modes and speed up the UI pass with shorter, verified waits. First I’ll inspect the current script entry points.
+
+---
+
+# response: Adding scan modes to reports
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263e99129001PUU1mz2UcjRwOj", "time": "2026-12-11T07:03:01.181Z" }
+```
+
+The scan modes are added. I’ll test the divergent and new reports without touching the running UI pass.
+
+---
+
+# response: Store scan and run mode verification
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263ea7f100012R1UdJ5ggCx4CM", "time": "2026-12-11T07:04:02.081Z" }
+```
+
+The store scan and run modes work. I’ll verify the fast UI script’s mode and wait logic before the next UI run.
+
+---
+
+# response: New UI pass and mode updates
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263eb4986001ycW6sV2HTpJ9yV", "time": "2026-12-11T07:04:53.910Z" }
+```
+
+The new modes and faster UI pass are implemented. I’ll document them while the current pass finishes.
+
+---
+
+# response: Implementing three run modes and faster interactions
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263eb99fb001AVCUiwKmLZcxrp", "time": "2026-12-11T07:05:14.507Z" }
+```
+
+Implemented the three run modes and faster interactions:
+
+- `scripts/run.py --mode complete` — all apps, UI pass, baseline recorded.
+- `scripts/run.py --mode new` — only apps not in the baseline.
+- `scripts/run.py --mode divergent` — quick scan of both preference stores, then only the differing apps.
+
+The divergent scan is read-only and working. The baseline is not recorded yet; the first complete run creates it.
+
+The UI pass now uses shorter waits with verification and retries. It supports `--mode`, `--names-file`, and `--quiet`.
+
+The current UI pass is finishing. I’ll test the fast complete/divergent path, commit the changes, and push when it completes.
+
+---
+
+# response: Testing Kerberos fast pass on Notes
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263effb5b001UcHCpmd7YJdnT4", "time": "2026-12-11T07:10:01.600Z" }
+```
+
+The full pass completed all 87 rows: one Kerberos entry was fixed, zero failures. I’ll test the new fast pass on Notes, then run a complete mode to seed the baseline.
+
+---
+
+# response: Applying fast pass to Notes
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263f06ec9001925tVDTbS7LDnN", "time": "2026-12-11T07:10:31.133Z" }
+```
+
+The fast pass works on Notes. I’ll run the complete mode now to apply, record the baseline, and verify all rows with the faster waits.
+
+---
+
+# response: Complete mode execution and testing
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263f2655a001Fx6s1MZ7YLY4Mj", "time": "2026-12-11T07:12:39.793Z" }
+```
+
+The complete mode is running: apply, seed the baseline, and the fast UI pass. I’ll verify the result, test new/divergent, and commit when it finishes.
+
+---
+
+# response: Testing the new mode on Notes
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263fe0642001cDxcOYfz74X3gE", "time": "2026-12-11T07:25:21.875Z" }
+```
+
+The complete mode finished: 86 rows, zero changes, zero failures. I’ll verify the new mode sees no new apps, then test the faster toggle path on Notes.
+
+---
+
+# response: Running Notes Desktop fast pass
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263fe7875001gBUeWiTJ046wwe", "time": "2026-12-11T07:25:51.112Z" }
+```
+
+The fast path is under test now: Notes Desktop is on. I’ll run the fast pass to turn it off and verify.
+
+---
+
+# response: Divergent scan focus on visible apps
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263fef0cd001SqjnqsScQCPUSw", "time": "2026-12-11T07:26:21.921Z" }
+```
+
+The modes work, and the fast toggle test passed. I’ll make the divergent scan focus on visible, fixable apps so system agents and capability-limited apps do not keep it noisy.
+
+---
+
+# response: Verification of 86 rows and finds
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263ff5acb001BvHdL4NqYK5ZqL", "time": "2026-12-11T07:26:49.264Z" }
+```
+
+The modes now behave as intended: complete verified 86 rows, new finds none, and divergent finds no fixable visible apps. I’ll record the results and commit.
+
+---
+
+# response: Verification of modes and fast pass
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263fff3b4001hRFH5u6nzF6gaN", "time": "2026-12-11T07:27:28.198Z" }
+```
+
+The modes and fast pass are verified. I’ll regenerate the plan companion and commit the final feature set.
