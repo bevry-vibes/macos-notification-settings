@@ -114,8 +114,6 @@ The [say-voice](https://github.com/bevry-vibes/say-voice) tool speaks the action
 - Read [apps/NotificationSettingsHelper/README.md](apps/NotificationSettingsHelper/README.md) for the helper protocol.
 - CI runs Python compilation and shell syntax checks.
 
-## license
-
 <!-- LICENSE/ -->
 
 ## License
