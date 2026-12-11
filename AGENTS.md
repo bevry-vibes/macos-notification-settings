@@ -14,6 +14,7 @@ this process is documented in the upstream repo's [local tweaks pattern](https:/
 - https://github.com/bevry-vibes/skills/blob/main/plans.md — **applies**. Keep plans and transcript companions in `.plans/`.
 - https://github.com/bevry-vibes/skills/blob/main/design.md — **applies**. Keep evergreen decisions in `DESIGN.md`.
 - https://github.com/bevry-vibes/skills/blob/main/build.md — **applies**. The helper is a macOS app with TCC and a stable signature.
+- https://github.com/bevry-vibes/skills/blob/main/automate.md — **applies**. Never grant a terminal or general harness; use this task-specific helper app.
 - https://github.com/bevry-vibes/skills/blob/main/python.md — **applies**. Use the standard library for the scripts in `scripts/`.
 - https://github.com/bevry-vibes/skills/blob/main/powershell.md — **does not apply**. The project has no PowerShell code.
 - https://github.com/bevry-vibes/skills/blob/main/zig.md — **does not apply**. The project has no Zig code.
