@@ -1366,3 +1366,212 @@ The pass reached Safari and hit one bad page, then stopped. I’ll recover Setti
 ```
 
 The Mac locked again during the pass, so the last 21 apps could not be reached. I’ll make the UI pass keep the Mac awake and stop safely if it locks, then commit the fix.
+
+---
+
+# response: macOS notification settings pass verification
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2639938c9001htopUTU117xkZA", "time": "2026-12-11T05:35:15.673Z" }
+```
+
+The app is finished and pushed. CI passes.
+
+**https://github.com/bevry-vibes/macos-notification-settings**
+
+The UI pass verified 62 of 83 app rows. All 62 were already in the target state. Safari failed to open once. The Mac locked again before the last 21 rows: Screen Sharing through zoom.us.
+
+The pass now starts `caffeinate -dimsu` to keep the Mac awake. It stops safely if the screen locks.
+
+To finish the remaining rows after unlock:
+
+```sh
+cd ~/Projects/vibes/macos-notification-settings
+caffeinate -dimsu ~/Projects/vibes/automate-apple-shortcuts-automations/.venv/bin/python scripts/ui-apply.py
+```
+
+The pass is idempotent. It reprocesses the list and finishes the remaining rows. Then run:
+
+```sh
+python3 scripts/configure-notifications.py --verify
+```
+
+Chrome’s Alert Style remains disabled because Chrome exposes only Temporary alerts. The rest of Chrome is correct: Allow on, Desktop off, Notification Centre on, Lock Screen off, badges and sounds off, Default previews, Automatic grouping, Summarise on.
+
+Unlock the Mac and tell me when it is awake; I can run the final pass for you.
+
+---
+
+# prompt: Unlocking a device again
+
+``` json
+{ "harness": "opencode", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2639fe72b001md0iLNd3YIsBJG", "time": "2026-12-11T05:42:33.581Z" }
+```
+
+unlocked again, continue
+
+---
+
+# response: Adding resume-from and zoom.us options
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2639fe7b4001HlUIYbqHyaLyUZ", "time": "2026-12-11T05:42:33.681Z" }
+```
+
+I’ll add a resume-from option, recover the Settings list, and process Safari through zoom.us.
+
+---
+
+# response: Using Zoom.us and caffeine
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a0619b001lb6mPgBVETnHyN", "time": "2026-12-11T05:43:04.877Z" }
+```
+
+The screen is unlocked and Safari’s page is loaded. I’ll process Safari through zoom.us now, with `caffeinate` active.
+
+---
+
+# response: Resume filter results and row selection
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a1044b001Jspl6Qm1CGVDFT", "time": "2026-12-11T05:43:46.539Z" }
+```
+
+The resume filter found no rows, so nothing ran. I’ll inspect the current list and start from the correct row.
+
+---
+
+# response: Safari list update and Screen Sharing
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a153d6001dKlSD5knpKx2as", "time": "2026-12-11T05:44:06.888Z" }
+```
+
+Safari is already in the target state except its disabled Temporary style. I’ll return to the list and start the pass at Screen Sharing.
+
+---
+
+# response: Mac screen sharing to zoom.us
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a372b900176U0qWtvk7HiY6", "time": "2026-12-11T05:46:25.895Z" }
+```
+
+The final pass from Screen Sharing to zoom.us is running with the Mac kept awake. I’ll report the result and commit the resume option when it finishes.
+
+---
+
+# prompt: Notification settings in app descriptions
+
+``` json
+{ "harness": "opencode", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a4b1e8001SK2j2DATFb1s7j", "time": "2026-12-11T05:47:49.110Z" }
+```
+
+strangely when you go into them their allow notifications is enabeld, but in their list descriptions they have Off
+
+---
+
+# response: Using Settings extension summary strings
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a4b82d001iaESaeKBnohSbH", "time": "2026-12-11T05:47:49.196Z" }
+```
+
+The row subtitle is a cached summary; the detail page is the live state. I’ll inspect the Settings extension’s summary strings while the pass runs, then refresh the list after it finishes.
+
+---
+
+# response: Refreshing cached list settings
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a50045001zTSkacECLw09i8", "time": "2026-12-11T05:48:07.641Z" }
+```
+
+The list subtitle is a cached summary, while the app page reads the live settings. I’ll confirm the stored Allow bit for a few rows that still say Off, then refresh the list after the pass.
+
+---
+
+# response: Checking app permissions in the store
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a54096001Cp1Kj1ZSWPF2yt", "time": "2026-12-11T05:48:24.104Z" }
+```
+
+The stored Allow bit is set for those apps. I checked 1Password, Notes, Safari, Finder, and Chrome in the live store: `allow = true`, Notification Centre on, Desktop off, Lock Screen off.
+
+The “Off” text is a cached row summary. It does not refresh when the setting changes from outside the list. The app page reads the live state, so it shows Allow on.
+
+The final pass is still running. When it finishes, I will quit and reopen System Settings to rebuild the list, then compare the row summaries with the app pages. If the row still says “Off”, I will treat it as a summary of Desktop/Lock presence, not Allow notifications.
+
+---
+
+# prompt: List running through both scren sharing and zoom
+
+``` json
+{ "harness": "opencode", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a937af001qZYTVtFiOUHqxX", "time": "2026-12-11T05:52:44.365Z" }
+```
+
+it's also running through the whole list, not just the subset between scren sharing and zoom
+
+---
+
+# response: Running pass log filter check
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a9398a001Y3YY6xUusv4KcQ", "time": "2026-12-11T05:52:44.447Z" }
+```
+
+Let me check the running pass log to see whether the `--from` filter is actually being applied.
+
+---
+
+# response: Persistent Screen Sharing filter
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a9725c001N033maNZ7oBe2a", "time": "2026-12-11T05:52:58.988Z" }
+```
+
+The filter started at Screen Sharing but then wrapped to the top of the list. I’ll make the subset persistent for future runs; the current pass is harmless and will verify the whole list.
+
+---
+
+# response: Pass verification and subset logic
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263a9cd82001C2N22wq2J501gr", "time": "2026-12-11T05:53:22.324Z" }
+```
+
+The current pass is verifying the whole list, which is harmless and will complete all apps. I fixed the `--from` logic so future runs stay within the requested subset. I’ll refresh the Settings list after the pass finishes to check the “Off” labels.
+
+---
+
+# response: System Settings pass verification
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263afcdc7001MgQMi7dwp1AgRA", "time": "2026-12-11T05:59:55.621Z" }
+```
+
+The pass verified all 81 rows with zero changes and zero failures. I’ll restart System Settings and compare the list labels with the live app pages.
+
+---
+
+# response: Testing list label for real change
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263b0243e001S2VIxwh35Oiwsb", "time": "2026-12-11T06:00:17.744Z" }
+```
+
+I’ll test whether the list label follows a real change in Notes. If it does, “Off” is a summary field; if not, the list is stale.
+
+---
+
+# response: Desktop toggle affects notification settings
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_263b10a3d001H9eObc2e6hrdfd", "time": "2026-12-11T06:01:16.626Z" }
+```
+
+The list is live: toggling Desktop on changed the row to “Notes, Desktop”; toggling it off returned to “Notes, Off”. So “Off” means no Desktop or Lock Screen presence, not that Allow notifications is off. Notification Centre and Allow are on.
+
+I’ll record this in the plan and commit the final filter fix.

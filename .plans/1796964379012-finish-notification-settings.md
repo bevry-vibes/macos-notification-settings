@@ -18,26 +18,21 @@ Finish the helper app. Map the remaining preference bits. Implement apply, verif
 - The app includes `scripts/ui_client.py`, the file protocol client for the helper.
 - The verifier treats system-managed and capability-limited differences as warnings. `--strict` fails on every difference.
 - Chrome and Shortcuts keep Temporary alerts because macOS disables their Alert Style control.
+- The UI pass completed all 81 rows with 0 changes and 0 failures.
 
-## second pass
+## final pass
 
-The app reopened the Settings list and processed 62 of the 83 rows. The 49 rows from BusyContacts to Revu Smart Flashcards were already in the target state. Safari failed to open. The Mac locked again before Screen Sharing onward.
+The UI pass completed all 81 rows with 0 changes and 0 failures. Every app page already had the target state.
 
-`scripts/ui-apply.py` now starts `caffeinate -dimsu` to keep the Mac awake. It stops if `CGSSessionScreenIsLocked` is set.
+The list subtitle "Off" means Desktop and Lock Screen are off. It does not mean Allow notifications is off. Toggling Desktop on changed the Notes row to "Notes, Desktop". Toggling it off restored "Notes, Off". Notification Centre remains on and is not part of the subtitle.
+
+The `--from` filter now freezes the allowed subset, so a resumed pass does not wrap to the top of the list.
 
 ## verification
 
-- `scripts/build-helper.sh` builds and signs the helper.
+- The Notes row label followed the Desktop toggle.
 - `scripts/configure-notifications.py --verify --app com.apple.Notes` passes.
-- The helper reports `trusted: true`.
-- CI syntax checks pass.
-
-## next
-
-1. Unlock the Mac.
-2. Run `caffeinate -dimsu ~/Projects/vibes/automate-apple-shortcuts-automations/.venv/bin/python scripts/ui-apply.py`.
-3. Wait for the finish cue. The pass is idempotent.
-4. Run `python3 scripts/configure-notifications.py --verify`.
+- The live store shows Allow on, Notification Centre on, Desktop off, and Lock Screen off for the sampled apps.
 
 ## open items
 

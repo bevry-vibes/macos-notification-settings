@@ -183,6 +183,7 @@ def main():
 	parser = argparse.ArgumentParser()
 	parser.add_argument('--only', default=None)
 	parser.add_argument('--skip', default='')
+	parser.add_argument('--from', dest='from_name', default=None)
 	parser.add_argument('--dry-run', action='store_true')
 	args = parser.parse_args()
 	if screen_locked():
@@ -206,7 +207,23 @@ def main():
 	processed = {}
 	changes_count = 0
 	failures = []
-	total = None
+	initial = []
+	for r in rows():
+		name = str(r.get('desc', '')).rsplit(', ', 1)[0]
+		if args.only and args.only.lower() not in name.lower():
+			continue
+		if any(x in name.lower() for x in skip):
+			continue
+		initial.append((r, name))
+	allowed = None
+	if args.from_name:
+		key = args.from_name.lower()
+		index = next((i for i, (_, name) in enumerate(initial) if name.lower() == key), None)
+		if index is None:
+			print(f'from row not found: {args.from_name}', file=sys.stderr)
+			return 1
+		allowed = set(name for _, name in initial[index:])
+	total = len([1 for _, name in initial if allowed is None or name in allowed])
 	i = 0
 	while True:
 		if screen_locked():
@@ -215,13 +232,13 @@ def main():
 		current = []
 		for r in rows():
 			name = str(r.get('desc', '')).rsplit(', ', 1)[0]
+			if allowed is not None and name not in allowed:
+				continue
 			if args.only and args.only.lower() not in name.lower():
 				continue
 			if any(x in name.lower() for x in skip):
 				continue
 			current.append((r, name))
-		if total is None:
-			total = len(current)
 		if not current:
 			break
 		counts = {}
