@@ -1,5 +1,5 @@
-import argparse, json, shutil, subprocess, sys, time
-sys.path.insert(0, '/tmp')
+import argparse, atexit, json, os, shutil, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_client import send, nodes, press
 
 LABELS = {
@@ -189,6 +189,9 @@ def main():
 		print('the screen is locked; unlock the Mac and run this again', file=sys.stderr)
 		return 1
 	skip = [x.strip().lower() for x in args.skip.split(',') if x.strip()]
+	if not args.dry_run and shutil.which('caffeinate'):
+		caffeinate = subprocess.Popen(['caffeinate', '-dimsu'])
+		atexit.register(caffeinate.terminate)
 	if not args.dry_run:
 		for _ in range(3):
 			subprocess.run(['afplay', '/System/Library/Sounds/Glass.aiff'], check=False)
@@ -206,6 +209,9 @@ def main():
 	total = None
 	i = 0
 	while True:
+		if screen_locked():
+			print('the screen is locked; stopping', file=sys.stderr)
+			break
 		current = []
 		for r in rows():
 			name = str(r.get('desc', '')).rsplit(', ', 1)[0]

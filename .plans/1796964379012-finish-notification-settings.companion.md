@@ -1240,3 +1240,129 @@ The Mac is now at the lock screen (`loginwindow` is frontmost), so UI automation
 ```
 
 The code is finished. I’ll record the result and lock-screen blocker in a finish plan, then commit and push.
+
+---
+
+# response: Committing and pushing finished apps
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2636e7445001JYckPidYzBnepx", "time": "2026-12-11T04:48:32.856Z" }
+```
+
+The finish-plan companion is generating in the background. Once it completes, I’ll commit and push the finished app.
+
+---
+
+# response: Completing the companion link and commit
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2636ee9ed001csdVg5lZv13zIW", "time": "2026-12-11T04:49:02.975Z" }
+```
+
+The companion is complete and clean. I’ll fix the plan’s companion link, commit, and push.
+
+---
+
+# response: macOS notification settings completion and UI pass
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2636fc2ef001UaNzU0IQ4K2wlt", "time": "2026-12-11T04:49:58.529Z" }
+```
+
+The app is finished and pushed:
+
+**https://github.com/bevry-vibes/macos-notification-settings**
+
+CI passes. The finished app includes:
+
+- **Allow notifications** mapped to bit 25.
+- **Temporary style** mapped to bit 3; Persistent is bit 3 clear.
+- Dual-store writes: the legacy boot store and the live `usernoted` cache.
+- Working `--apply`, `--verify`, `--strict`, `--backup`, and `--restore`.
+- `scripts/ui-apply.py`, the authoritative Settings-UI pass over every app row.
+- Sound cues, `say-voice` announcements, and a lock-screen guard.
+- The finish plan and its transcript companion.
+
+**Chrome:** its notification service exposes only Temporary alerts, so macOS disables the Alert Style control. The app cannot make Chrome persistent. The rest of the Chrome target is correct: Allow on, Desktop off, Notification Centre on, Lock Screen off, badges and sounds off, Default previews, Automatic grouping, and Summarise on.
+
+**Remaining blocker:** the Mac reached the lock screen during the full UI pass. The pass fixed the first 12 rows and Chrome before the lock. The remaining 71 rows need the same pass after unlock.
+
+To finish after unlocking:
+
+```sh
+cd ~/Projects/vibes/macos-notification-settings
+python3 scripts/ui-apply.py
+python3 scripts/configure-notifications.py --verify
+```
+
+The UI pass takes about ten minutes and plays the cue before and after. The plist apply already set most apps, so many “Off” labels in the list are stale until each row is opened.
+
+---
+
+# prompt: Lock screen back in after login
+
+``` json
+{ "harness": "opencode", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2638d1238001b1pxHn53lhhpsY", "time": "2026-12-11T05:21:59.402Z" }
+```
+
+I'm logged back in, so lock screen is now off, continue to apply to all apps
+
+---
+
+# response: Checking helper trust and Settings
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2638d12a8001Ux2kPxfYhB8VjR", "time": "2026-12-11T05:21:59.499Z" }
+```
+
+I’ll check the helper trust and Settings state, then continue the UI pass for the remaining apps.
+
+---
+
+# response: Test pass application process
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2638ed7110014sKnGGaThQ4Zfd", "time": "2026-12-11T05:23:55.301Z" }
+```
+
+The test pass works. I’m now applying to the remaining apps. The script will beep before and after; hands off for about five to eight minutes.
+
+---
+
+# response: App processing and plan update
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_26390cd1d001bRgxxSYOjjtraH", "time": "2026-12-11T05:26:03.840Z" }
+```
+
+The remaining apps are processing now. I’ll verify the log, commit the import fix, and update the plan when the pass finishes.
+
+---
+
+# response: Remaining-app pass status and reporting
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_26390fafb001B8cxYBQoo7QEsx", "time": "2026-12-11T05:26:15.569Z" }
+```
+
+The remaining-app pass is running. I’ll continue when it reports its result.
+
+---
+
+# response: Recovering Settings after Safari page
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_26397ba9f001WD0a9BlZWHacpM", "time": "2026-12-11T05:33:37.853Z" }
+```
+
+The pass reached Safari and hit one bad page, then stopped. I’ll recover Settings and run the remaining rows from Screen Sharing onward.
+
+---
+
+# response: Mac lock and app resolution
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_2639801bf001H6sVkpXuSJa6bH", "time": "2026-12-11T05:33:56.046Z" }
+```
+
+The Mac locked again during the pass, so the last 21 apps could not be reached. I’ll make the UI pass keep the Mac awake and stop safely if it locks, then commit the fix.
