@@ -8,7 +8,7 @@ let package = Package(
 		.executable(name: "NotificationSettingsHelper", targets: ["NotificationSettingsHelper"]),
 	],
 	dependencies: [
-		.package(url: "https://github.com/bevry-vibes/macos-tcc", from: "0.1.1"),
+		.package(url: "https://github.com/bevry-vibes/macos-tcc", from: "0.1.2"),
 	],
 	targets: [
 		.executableTarget(
